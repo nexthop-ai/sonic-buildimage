@@ -95,5 +95,28 @@
     },
     "NAT_BINDING_WITHOUT_ACL_TABLE": {
         "desc": "Configuring a NAT Binding table without acl."
+<<<<<<< HEAD
+=======
+    },
+    "NAT_BINDING_WITH_ACCESS_LIST": {
+        "desc": "Configuring a NAT Binding with a list of ACL tables."
+    },
+    "NAT_BINDING_WITH_NON_EXIST_ACCESS_LIST": {
+        "desc": "Configuring a NAT Binding with an access_list ACL table that does not exist.",
+        "eStrKey": "LeafRef"
+    },
+    "NAT_BINDING_WITH_DUPLICATE_ACCESS_LIST": {
+        "desc": "Configuring a NAT Binding that names the same ACL table twice in access_list.",
+        "eStr": [
+            "Duplicate instance"
+        ]
+    },
+    "NAT_BINDING_WITH_NULL_TWICE_NAT_ID": {
+        "desc": "Configuring a NAT Binding with twice_nat_id NULL, as config nat add binding writes."
+    },
+    "NAT_BINDING_WITH_INVALID_STRING_TWICE_NAT_ID": {
+        "desc": "Configuring a NAT Binding table with a twice_nat_id string other than NULL.",
+        "eStrKey": "InvalidValue"
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
     }
 }

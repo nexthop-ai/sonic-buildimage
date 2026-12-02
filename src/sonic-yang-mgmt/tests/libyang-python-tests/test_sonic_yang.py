@@ -709,6 +709,45 @@ class Test_SonicYang(object):
 
         return
 
+    def test_empty_joined_leaflist_collapses_to_empty(self, sonic_yang_data):
+        # config nat add binding writes access_list "" when no ACL is given.
+        syc = sonic_yang_data['syc']
+        config = {
+            "NAT_POOL": {"pool1": {"nat_ip": "125.56.90.1-125.56.90.100"}},
+            "NAT_BINDINGS": {"bind1": {"access_list": "", "nat_pool": "pool1"}},
+        }
+        syc.loadData(config)
+        syc.validate_data_tree()
+        bindings = [e for top in syc.xlateJson.values() for cont in top.values() for lst in cont.values()
+                    if isinstance(lst, list) for e in lst if isinstance(e, dict) and e.get("name") == "bind1"]
+        assert len(bindings) == 1, syc.xlateJson
+        assert bindings[0].get("access_list", []) == []
+
+        return
+
+    @staticmethod
+    def _nat_binding_config(access_list):
+        return {
+            "ACL_TABLE": {
+                "acl1": {"stage": "INGRESS", "type": "L3"},
+                "acl2": {"stage": "INGRESS", "type": "L3"},
+            },
+            "NAT_POOL": {"pool1": {"nat_ip": "125.56.90.1-125.56.90.100"}},
+            "NAT_BINDINGS": {"bind1": {"access_list": access_list, "nat_pool": "pool1"}},
+        }
+
+    def test_joined_access_list_splits_into_elements(self, sonic_yang_data):
+        # CONFIG_DB keeps access_list comma-joined; YANG sees one element per table.
+        syc = sonic_yang_data['syc']
+        syc.loadData(self._nat_binding_config("acl1,acl2"))
+        syc.validate_data_tree()
+        bindings = [e for top in syc.xlateJson.values() for cont in top.values() for lst in cont.values()
+                    if isinstance(lst, list) for e in lst if isinstance(e, dict) and e.get("name") == "bind1"]
+        assert len(bindings) == 1, syc.xlateJson
+        assert bindings[0]["access_list"] == ["acl1", "acl2"]
+
+        return
+
     def test_loaddata_quiet_suppresses_syslog_on_success(self, sonic_yang_data, monkeypatch):
         # With quiet=True, the informational "Try to load Data" sysLog
         # call must not be emitted. Exception path is covered below.

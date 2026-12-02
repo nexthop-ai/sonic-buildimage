@@ -7,10 +7,9 @@ module sonic-nat {
         prefix inet;
     }
 
-    // Comment sonic-acl import here until libyang back-links issue is resolved for ACL_TABLE leaf reference.
-    // import sonic-acl {
-    //     prefix sacl;
-    // }
+    import sonic-acl {
+        prefix sacl;
+    }
 
     import sonic-types {
         prefix stypes;
@@ -30,6 +29,19 @@ module sonic-nat {
             "Initial revision.";
     }
 
+<<<<<<< HEAD
+=======
+    revision 2026-11-12 {
+        description
+            "Add access_list to NAT_BINDINGS, and accept NULL for its twice_nat_id.";
+    }
+
+    revision 2026-11-24 {
+        description
+            "access_list is a leaf-list of ACL_TABLE references.";
+    }
+
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
     typedef nat-type {
         type enumeration {
             enum snat {
@@ -273,6 +285,17 @@ module sonic-nat {
                     }
                 }
 
+<<<<<<< HEAD
+=======
+                leaf-list access_list {
+                    description "ACL tables selecting the traffic this binding translates. When unset, the binding applies to all traffic. CONFIG_DB stores them joined by commas. Each ACL table must exist before a binding names it.";
+
+                    type leafref {
+                        path "/sacl:sonic-acl/sacl:ACL_TABLE/sacl:ACL_TABLE_LIST/sacl:ACL_TABLE_NAME";
+                    }
+                }
+
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
                 leaf nat_type {
                     description "Nat type for the binding - snat or dnat";
 

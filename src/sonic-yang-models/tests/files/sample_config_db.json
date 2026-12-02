@@ -218,6 +218,16 @@
                 "PRIORITY": "777780",
                 "IP_TYPE": "IPv4ANY"
             },
+            "V4-ACL-TABLE|Rule_30": {
+                "SRC_IP": "10.222.4.0/24",
+                "PRIORITY": "777770",
+                "REDIRECT_ACTION": "Ethernet0"
+            },
+            "V4-ACL-TABLE|Rule_35": {
+                "SRC_IP": "10.222.5.0/24",
+                "PRIORITY": "777765",
+                "REDIRECT_ACTION": "10.0.0.1@Ethernet0"
+            },
             "V4-ACL-TABLE|Rule_40": {
                 "PACKET_ACTION": "FORWARD",
                 "DST_IP": "10.222.72.64/26",
@@ -1859,6 +1869,10 @@
         },
         "NAT_BINDINGS": {
             "bind1": {
+<<<<<<< HEAD
+=======
+                "access_list": "V4-ACL-TABLE,V6-ACL-TBLE",
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
                 "nat_pool": "pool1",
                 "nat_type": "snat",
                 "twice_nat_id": "1"

@@ -20,6 +20,30 @@
     "ACL_RULE_WITH_VALID_OUT_PORTS": {
         "desc": "Configure ACL_RULE with valid OUT_PORTS."
     },
+<<<<<<< HEAD
+=======
+    "ACL_RULE_WITH_REDIRECT_TARGETS": {
+        "desc": "Configure ACL_RULE REDIRECT_ACTION with each target form aclorch accepts."
+    },
+    "ACL_RULE_WITH_REDIRECT_TO_NON_EXIST_PORT": {
+        "desc": "Configure ACL_RULE REDIRECT_ACTION with a port that does not exist.",
+        "eStrKey" : "LeafRef"
+    },
+    "ACL_RULE_WITH_INVALID_REDIRECT_TARGET": {
+        "desc": "Configure ACL_RULE REDIRECT_ACTION with a next hop that has nothing after the @.",
+        "eStr": [
+            "REDIRECT_ACTION must be a port, a port channel, or a next hop starting with an IP address"
+        ]
+    },
+    "ACL_RULE_WITH_NON_EXIST_IN_PORTS": {
+        "desc": "Configure ACL_RULE with an IN_PORTS port that does not exist.",
+        "eStrKey" : "LeafRef"
+    },
+    "ACL_RULE_WITH_NON_EXIST_OUT_PORTS": {
+        "desc": "Configure ACL_RULE with an OUT_PORTS port that does not exist.",
+        "eStrKey" : "LeafRef"
+    },
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
     "ACL_RULE_WITH_VALID_ICMPV4_CODE": {
         "desc": "Configure ACL_RULE with valid ICMPV4 type and code."
     },

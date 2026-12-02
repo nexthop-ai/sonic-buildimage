@@ -708,7 +708,274 @@
                 "ACL_RULE_LIST": [
                     {
                         "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+<<<<<<< HEAD
                         "IN_PORTS": "Ethernet0,Ethernet1",
+=======
+                        "IN_PORTS": ["Ethernet0", "Ethernet1"],
+                        "PACKET_ACTION": "FORWARD",
+                        "PRIORITY": 9999,
+                        "RULE_NAME": "Rule_20",
+                        "SRC_IPV6": "2001::1/64"
+                    }
+                ]
+            },
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "policy_desc": "Filter IPv4",
+                        "ports": [
+                            "Ethernet0",
+                            "Ethernet1"
+                        ],
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        },
+        "sonic-port:sonic-port": {
+            "sonic-port:PORT": {
+                "PORT_LIST": [
+                    {
+                        "admin_status": "up",
+                        "alias": "eth0",
+                        "description": "Ethernet0",
+                        "lanes": "0,1,2,3",
+                        "mtu": 9000,
+                        "name": "Ethernet0",
+                        "speed": 25000
+                    },
+                    {
+                        "admin_status": "up",
+                        "alias": "eth1",
+                        "description": "Ethernet1",
+                        "lanes": "4,5,6,7",
+                        "mtu": 9000,
+                        "name": "Ethernet1",
+                        "speed": 25000
+                    }
+                ]
+            }
+        }
+    },
+    "ACL_RULE_WITH_REDIRECT_TARGETS": {
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_RULE": {
+                "ACL_RULE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9001,
+                        "REDIRECT_ACTION": "Ethernet0",
+                        "RULE_NAME": "Rule_1",
+                        "SRC_IP": "10.1.1.1/32"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9002,
+                        "REDIRECT_ACTION": "PortChannel5",
+                        "RULE_NAME": "Rule_2",
+                        "SRC_IP": "10.1.1.2/32"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9003,
+                        "REDIRECT_ACTION": "10.0.0.1",
+                        "RULE_NAME": "Rule_3",
+                        "SRC_IP": "10.1.1.3/32"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9004,
+                        "REDIRECT_ACTION": "10.0.0.1@Ethernet0",
+                        "RULE_NAME": "Rule_4",
+                        "SRC_IP": "10.1.1.4/32"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9005,
+                        "REDIRECT_ACTION": "fc00::1@Ethernet0,fc00::2@Ethernet1",
+                        "RULE_NAME": "Rule_5",
+                        "SRC_IP": "10.1.1.5/32"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9006,
+                        "REDIRECT_ACTION": "10.0.0.1@tunnel0,100,00:11:22:33:44:55",
+                        "RULE_NAME": "Rule_6",
+                        "SRC_IP": "10.1.1.6/32"
+                    }
+                ]
+            },
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        },
+        "sonic-port:sonic-port": {
+            "sonic-port:PORT": {
+                "PORT_LIST": [
+                    {
+                        "admin_status": "up",
+                        "alias": "eth0",
+                        "description": "Ethernet0",
+                        "lanes": "0,1,2,3",
+                        "mtu": 9000,
+                        "name": "Ethernet0",
+                        "speed": 25000
+                    },
+                    {
+                        "admin_status": "up",
+                        "alias": "eth1",
+                        "description": "Ethernet1",
+                        "lanes": "4,5,6,7",
+                        "mtu": 9000,
+                        "name": "Ethernet1",
+                        "speed": 25000
+                    }
+                ]
+            }
+        },
+        "sonic-portchannel:sonic-portchannel": {
+            "sonic-portchannel:PORTCHANNEL": {
+                "PORTCHANNEL_LIST": [
+                    {
+                        "admin_status": "up",
+                        "name": "PortChannel5"
+                    }
+                ]
+            }
+        }
+    },
+    "ACL_RULE_WITH_REDIRECT_TO_NON_EXIST_PORT": {
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_RULE": {
+                "ACL_RULE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9001,
+                        "REDIRECT_ACTION": "Ethernet8",
+                        "RULE_NAME": "Rule_1",
+                        "SRC_IP": "10.1.1.1/32"
+                    }
+                ]
+            },
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        },
+        "sonic-port:sonic-port": {
+            "sonic-port:PORT": {
+                "PORT_LIST": [
+                    {
+                        "admin_status": "up",
+                        "alias": "eth0",
+                        "description": "Ethernet0",
+                        "lanes": "0,1,2,3",
+                        "mtu": 9000,
+                        "name": "Ethernet0",
+                        "speed": 25000
+                    },
+                    {
+                        "admin_status": "up",
+                        "alias": "eth1",
+                        "description": "Ethernet1",
+                        "lanes": "4,5,6,7",
+                        "mtu": 9000,
+                        "name": "Ethernet1",
+                        "speed": 25000
+                    }
+                ]
+            }
+        },
+        "sonic-portchannel:sonic-portchannel": {
+            "sonic-portchannel:PORTCHANNEL": {
+                "PORTCHANNEL_LIST": [
+                    {
+                        "admin_status": "up",
+                        "name": "PortChannel5"
+                    }
+                ]
+            }
+        }
+    },
+    "ACL_RULE_WITH_INVALID_REDIRECT_TARGET": {
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_RULE": {
+                "ACL_RULE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "PRIORITY": 9001,
+                        "REDIRECT_ACTION": "10.0.0.1@",
+                        "RULE_NAME": "Rule_1",
+                        "SRC_IP": "10.1.1.1/32"
+                    }
+                ]
+            },
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        },
+        "sonic-port:sonic-port": {
+            "sonic-port:PORT": {
+                "PORT_LIST": [
+                    {
+                        "admin_status": "up",
+                        "alias": "eth0",
+                        "description": "Ethernet0",
+                        "lanes": "0,1,2,3",
+                        "mtu": 9000,
+                        "name": "Ethernet0",
+                        "speed": 25000
+                    },
+                    {
+                        "admin_status": "up",
+                        "alias": "eth1",
+                        "description": "Ethernet1",
+                        "lanes": "4,5,6,7",
+                        "mtu": 9000,
+                        "name": "Ethernet1",
+                        "speed": 25000
+                    }
+                ]
+            }
+        },
+        "sonic-portchannel:sonic-portchannel": {
+            "sonic-portchannel:PORTCHANNEL": {
+                "PORTCHANNEL_LIST": [
+                    {
+                        "admin_status": "up",
+                        "name": "PortChannel5"
+                    }
+                ]
+            }
+        }
+    },
+    "ACL_RULE_WITH_NON_EXIST_IN_PORTS": {
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_RULE": {
+                "ACL_RULE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "NO-NSW-PACL-V4",
+                        "IN_PORTS": ["Ethernet0", "Ethernet8"],
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
                         "PACKET_ACTION": "FORWARD",
                         "PRIORITY": 9999,
                         "RULE_NAME": "Rule_20",

@@ -387,5 +387,168 @@
                 ]
             }
         }
+<<<<<<< HEAD
+=======
+    },
+    "NAT_BINDING_WITH_ACCESS_LIST": {
+        "sonic-nat:sonic-nat": {
+            "sonic-nat:NAT_POOL": {
+                "NAT_POOL_LIST": [
+                    {
+                        "name": "pool1",
+                        "nat_ip": "125.56.90.1-125.56.90.100",
+                        "nat_port": "500-1000"
+                    }
+                ]
+            },
+            "sonic-nat:NAT_BINDINGS": {
+                "NAT_BINDINGS_LIST": [
+                    {
+                        "name": "bind1",
+                        "access_list": ["acl_table_1", "acl_table_2"],
+                        "nat_pool": "pool1"
+                    }
+                ]
+            }
+        },
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "acl_table_1",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "acl_table_2",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        }
+    },
+    "NAT_BINDING_WITH_NON_EXIST_ACCESS_LIST": {
+        "sonic-nat:sonic-nat": {
+            "sonic-nat:NAT_POOL": {
+                "NAT_POOL_LIST": [
+                    {
+                        "name": "pool1",
+                        "nat_ip": "125.56.90.1-125.56.90.100",
+                        "nat_port": "500-1000"
+                    }
+                ]
+            },
+            "sonic-nat:NAT_BINDINGS": {
+                "NAT_BINDINGS_LIST": [
+                    {
+                        "name": "bind1",
+                        "access_list": ["acl_table_1", "acl_table_3"],
+                        "nat_pool": "pool1"
+                    }
+                ]
+            }
+        },
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "acl_table_1",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "acl_table_2",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        }
+    },
+    "NAT_BINDING_WITH_DUPLICATE_ACCESS_LIST": {
+        "sonic-nat:sonic-nat": {
+            "sonic-nat:NAT_POOL": {
+                "NAT_POOL_LIST": [
+                    {
+                        "name": "pool1",
+                        "nat_ip": "125.56.90.1-125.56.90.100",
+                        "nat_port": "500-1000"
+                    }
+                ]
+            },
+            "sonic-nat:NAT_BINDINGS": {
+                "NAT_BINDINGS_LIST": [
+                    {
+                        "name": "bind1",
+                        "access_list": ["acl_table_1", "acl_table_1"],
+                        "nat_pool": "pool1"
+                    }
+                ]
+            }
+        },
+        "sonic-acl:sonic-acl": {
+            "sonic-acl:ACL_TABLE": {
+                "ACL_TABLE_LIST": [
+                    {
+                        "ACL_TABLE_NAME": "acl_table_1",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    },
+                    {
+                        "ACL_TABLE_NAME": "acl_table_2",
+                        "stage": "INGRESS",
+                        "type": "L3"
+                    }
+                ]
+            }
+        }
+    },
+    "NAT_BINDING_WITH_NULL_TWICE_NAT_ID": {
+        "sonic-nat:sonic-nat": {
+            "sonic-nat:NAT_POOL": {
+                "NAT_POOL_LIST": [
+                    {
+                        "name": "pool1",
+                        "nat_ip": "125.56.90.1-125.56.90.100",
+                        "nat_port": "500-1000"
+                    }
+                ]
+            },
+            "sonic-nat:NAT_BINDINGS": {
+                "NAT_BINDINGS_LIST": [
+                    {
+                        "name": "bind1",
+                        "nat_pool": "pool1",
+                        "nat_type": "snat",
+                        "twice_nat_id": "NULL"
+                    }
+                ]
+            }
+        }
+    },
+    "NAT_BINDING_WITH_INVALID_STRING_TWICE_NAT_ID": {
+        "sonic-nat:sonic-nat": {
+            "sonic-nat:NAT_POOL": {
+                "NAT_POOL_LIST": [
+                    {
+                        "name": "pool1",
+                        "nat_ip": "125.56.90.1-125.56.90.100",
+                        "nat_port": "500-1000"
+                    }
+                ]
+            },
+            "sonic-nat:NAT_BINDINGS": {
+                "NAT_BINDINGS_LIST": [
+                    {
+                        "name": "bind1",
+                        "nat_pool": "pool1",
+                        "nat_type": "snat",
+                        "twice_nat_id": "null"
+                    }
+                ]
+            }
+        }
+>>>>>>> 0eb0e3420 (NOS-23414: [sonic-yang-models] reference ports in ACL REDIRECT_ACTION and ACL tables in NAT access_list (#14274))
     }
 }
