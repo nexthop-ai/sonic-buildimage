@@ -75,6 +75,10 @@
     "MIRROR_ERSPAN_ENTRY_VALID_SRC_PORTCHANNEL": {
         "desc": "Configuring ERSPAN entry with valid source portchannel"
     },
+    "MIRROR_ERSPAN_ENTRY_NON_EXIST_SRC_PORT": {
+        "desc": "Configure MIRROR_SESSION with a src_port that does not exist.",
+        "eStrKey" : "LeafRef"
+    },
     "MIRROR_SPAN_ENTRY_WITH_VALID_VALUES": {
         "desc": "Configuring SPAN entry with valid source and destination ports"
     },

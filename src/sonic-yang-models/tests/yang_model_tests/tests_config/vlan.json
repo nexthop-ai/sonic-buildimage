@@ -1142,7 +1142,7 @@
                 "MIRROR_SESSION_LIST": [ {
                     "name":"mirror_session_dscp",
                     "type": "SPAN",
-                    "src_port": "Ethernet1",
+                    "src_port": ["Ethernet1"],
                     "dst_port": "Ethernet2"
                 }]
             }

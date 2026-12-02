@@ -20,6 +20,14 @@
     "ACL_RULE_WITH_VALID_OUT_PORTS": {
         "desc": "Configure ACL_RULE with valid OUT_PORTS."
     },
+    "ACL_RULE_WITH_NON_EXIST_IN_PORTS": {
+        "desc": "Configure ACL_RULE with an IN_PORTS port that does not exist.",
+        "eStrKey" : "LeafRef"
+    },
+    "ACL_RULE_WITH_NON_EXIST_OUT_PORTS": {
+        "desc": "Configure ACL_RULE with an OUT_PORTS port that does not exist.",
+        "eStrKey" : "LeafRef"
+    },
     "ACL_RULE_WITH_VALID_ICMPV4_CODE": {
         "desc": "Configure ACL_RULE with valid ICMPV4 type and code."
     },

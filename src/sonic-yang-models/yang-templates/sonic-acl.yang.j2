@@ -41,7 +41,23 @@ module sonic-acl {
 		prefix sms;
 	}
 
+<<<<<<< HEAD
 	description "ACL YANG Module for SONiC OS";
+=======
+	import sonic-udf {
+		prefix udf;
+	}
+
+	description "ACL configuration";
+
+	revision 2026-11-24 {
+		description "IN_PORTS and OUT_PORTS are leaf-lists of PORT references.";
+	}
+
+	revision 2026-09-23 {
+		description "Import the sonic-port and sonic-types revisions without switchport mode.";
+	}
+>>>>>>> 9ddd2f6a2 (NOS-23414: [sonic-yang-models] reference ports by leafref in ACL rule IN_PORTS, OUT_PORTS and mirror src_port (#14271))
 
 	revision 2019-07-01 {
 		description "First Revision";
@@ -221,16 +237,66 @@ module sonic-acl {
 					}
 				}
 
+<<<<<<< HEAD
 				leaf IN_PORTS {
 					description "Comma-separated list of ingress ports to match";
 					/* Values is a list of SONiC port name (/port:sonic-port/port:PORT/port:PORT_LIST/port:name) joined by comma */
 					type string;
+=======
+				/* The inner addresses sit outside src_dst_address: an inner header's family
+				   is independent of the outer one's (an SRv6 packet carries inner IPv4 too). */
+				leaf INNER_SRC_IP {
+					description "Source IP prefix for inner packet";
+					type inet:ipv4-prefix;
 				}
 
-				leaf OUT_PORTS {
-					description "Comma-separated list of egress ports to match";
-					/* Values is a list of SONiC port name (/port:sonic-port/port:PORT/port:PORT_LIST/port:name) joined by comma */
-					type string;
+				leaf INNER_SRC_IPV6 {
+					description "Source IPv6 prefix for inner packet";
+					type inet:ipv6-prefix;
+				}
+
+				leaf INNER_DST_IP {
+					description "Destination IP prefix for inner packet";
+					type inet:ipv4-prefix;
+				}
+				must "not(INNER_DST_IP) or " +
+					"count(/acl:sonic-acl/acl:ACL_TABLE_TYPE/acl:ACL_TABLE_TYPE_LIST" +
+					"[acl:ACL_TABLE_TYPE_NAME = " +
+					"/acl:sonic-acl/acl:ACL_TABLE/acl:ACL_TABLE_LIST" +
+					"[acl:ACL_TABLE_NAME = current()/ACL_TABLE_NAME]/acl:type]" +
+					"/acl:MATCHES[. = 'INNER_DST_IP']) > 0" {
+					error-message "INNER_DST_IP is not a match of the table's type";
+				}
+
+				leaf INNER_DST_IPV6 {
+					description "Destination IPv6 prefix for inner packet";
+					type inet:ipv6-prefix;
+				}
+				must "not(INNER_DST_IPV6) or " +
+					"count(/acl:sonic-acl/acl:ACL_TABLE_TYPE/acl:ACL_TABLE_TYPE_LIST" +
+					"[acl:ACL_TABLE_TYPE_NAME = " +
+					"/acl:sonic-acl/acl:ACL_TABLE/acl:ACL_TABLE_LIST" +
+					"[acl:ACL_TABLE_NAME = current()/ACL_TABLE_NAME]/acl:type]" +
+					"/acl:MATCHES[. = 'INNER_DST_IPV6']) > 0" {
+					error-message "INNER_DST_IPV6 is not a match of the table's type";
+				}
+				must "not((INNER_SRC_IP or INNER_DST_IP) and (INNER_SRC_IPV6 or INNER_DST_IPV6))" {
+					error-message "A rule may set inner addresses of one family only";
+				}
+
+				leaf-list IN_PORTS {
+					description "Ingress ports to match. CONFIG_DB stores them joined by commas";
+					type leafref {
+						path "/port:sonic-port/port:PORT/port:PORT_LIST/port:name";
+					}
+>>>>>>> 9ddd2f6a2 (NOS-23414: [sonic-yang-models] reference ports by leafref in ACL rule IN_PORTS, OUT_PORTS and mirror src_port (#14271))
+				}
+
+				leaf-list OUT_PORTS {
+					description "Egress ports to match. CONFIG_DB stores them joined by commas";
+					type leafref {
+						path "/port:sonic-port/port:PORT/port:PORT_LIST/port:name";
+					}
 				}
 
 				choice src_port {

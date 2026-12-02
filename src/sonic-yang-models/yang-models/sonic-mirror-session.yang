@@ -25,10 +25,23 @@ module sonic-mirror-session {
         prefix policer;
     }
 
+    import sonic-portchannel {
+        prefix lag;
+    }
+
     description
         "SONiC Mirror session yang model";
 
+<<<<<<< HEAD
     revision 2026-10-16 {
+=======
+    revision 2026-11-24 {
+        description
+            "src_port is a leaf-list of PORT or PORTCHANNEL references.";
+    }
+
+    revision 2026-09-10 {
+>>>>>>> 9ddd2f6a2 (NOS-23414: [sonic-yang-models] reference ports by leafref in ACL rule IN_PORTS, OUT_PORTS and mirror src_port (#14271))
         description
             "Move sample_rate and truncate_size from MIRROR_SESSION to
              PORT_MIRROR_SAMPLE source bindings.";
@@ -180,6 +193,7 @@ module sonic-mirror-session {
                         "Destination port configuration for port mirroring(SPAN).";
                 }
 
+<<<<<<< HEAD
                 leaf src_port {
                     must "count(/sms:sonic-mirror-session/sms:PORT_MIRROR_SAMPLE/sms:PORT_MIRROR_SAMPLE_LIST[sms:mirror_session=current()/../sms:name]) = 0" {
                         error-message "A sampled export session must not configure src_port.";
@@ -187,10 +201,20 @@ module sonic-mirror-session {
                     }
                     type string {
                         length 1..2048;
+=======
+                leaf-list src_port {
+                    type union {
+                        type leafref {
+                            path "/port:sonic-port/port:PORT/port:PORT_LIST/port:name";
+                        }
+                        type leafref {
+                            path "/lag:sonic-portchannel/lag:PORTCHANNEL/lag:PORTCHANNEL_LIST/lag:name";
+                        }
+>>>>>>> 9ddd2f6a2 (NOS-23414: [sonic-yang-models] reference ports by leafref in ACL rule IN_PORTS, OUT_PORTS and mirror src_port (#14271))
                     }
                     description
-                        "Source port configuration for mirroring. Can be configured for both SPAN/ERSPAN.
-                        Supports both port and port-channel as arguments";
+                        "Source ports or port channels to mirror.
+                        CONFIG_DB stores them joined by commas";
                 }
 
                 leaf direction {

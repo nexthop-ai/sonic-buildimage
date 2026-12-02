@@ -216,7 +216,8 @@
                 "DST_IP": "10.222.72.0/26",
                 "SRC_IP": "10.222.0.0/15",
                 "PRIORITY": "777780",
-                "IP_TYPE": "IPv4ANY"
+                "IP_TYPE": "IPv4ANY",
+                "IN_PORTS": "Ethernet0,Ethernet1"
             },
             "V4-ACL-TABLE|Rule_40": {
                 "PACKET_ACTION": "FORWARD",

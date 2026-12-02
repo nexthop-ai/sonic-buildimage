@@ -39,6 +39,14 @@ LEAF_LIST_WITH_STRING_VALUE_DICT = {
     ('BUFFER_PORT_INGRESS_PROFILE_LIST', 'profile_list'): ',',
     ('PORT', 'adv_speeds'): ',',
     ('PORT', 'adv_interface_types'): ',',
+<<<<<<< HEAD
+=======
+    ('CLI', 'prompt-format'): ',',
+    ('LOCAL_USER', 'cli_prompt'): ',',
+    ('ACL_RULE', 'IN_PORTS'): ',',
+    ('ACL_RULE', 'OUT_PORTS'): ',',
+    ('MIRROR_SESSION', 'src_port'): ',',
+>>>>>>> 9ddd2f6a2 (NOS-23414: [sonic-yang-models] reference ports by leafref in ACL rule IN_PORTS, OUT_PORTS and mirror src_port (#14271))
 }
 
 """
