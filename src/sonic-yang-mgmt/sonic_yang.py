@@ -10,12 +10,30 @@ from glob import glob
 from typing import Optional, Dict, List, Tuple, Set, Any, cast
 from sonic_yang_ext import SonicYangExtMixin, SonicYangException
 from sonic_yang_path import SonicYangPathMixin
+<<<<<<< HEAD
+=======
+import os
+import re
+>>>>>>> 31d6ba8e4 (NOS-23414: [yang-mgmt] return must-stated references from find_data_dependencies (#14293))
 
 """
 Yang schema and data tree python APIs based on libyang python
 Here, sonic_yang_ext_mixin extends funtionality of sonic_yang,
 i.e. it is mixin not parent class.
 """
+
+def _xpath_substring_before(value, sep):
+    index = value.find(sep)
+    return value[:index] if index >= 0 else ""
+
+
+def _xpath_expand(value, sep, short, long):
+    """concat(long, substring-after(substring-before(value, sep), short)), under the models' guard
+    starts-with(substring-before(value, sep), short)."""
+    before = _xpath_substring_before(value, sep)
+    return long + before[len(short):] if before.startswith(short) else None
+
+
 class SonicYang(SonicYangExtMixin, SonicYangPathMixin):
 
     def __init__(self, yang_dir: str, debug: bool = False, print_log_enabled: bool = True):
@@ -34,6 +52,9 @@ class SonicYang(SonicYangExtMixin, SonicYangPathMixin):
         self.confDbYangMap: Dict[str, Any] = dict()
         # map of backlinks dict()[]
         self.backlinkMap: Optional[Dict[str, List[str]]] = None
+        # map of list keys a must compares a leaf with, to the leaves comparing them, see
+        # _cache_must_dependencies()
+        self.mustBacklinkMap: Optional[Dict[str, List[Tuple[str, Any]]]] = None
         # config DB json input, will be cropped as yang models
         self.jIn: Dict[str, Any] = dict()
         # YANG JSON, this is traslated from config DB json
@@ -656,6 +677,97 @@ class SonicYang(SonicYangExtMixin, SonicYangPathMixin):
                     self.backlinkMap[target] = list()
                 self.backlinkMap[target].append(path)
 
+    # The must comparisons that name a list key elsewhere by a part of the leaf's value: the part
+    # before a separator, or a short form ('Eth4.10') expanded to the full name. Each yields the
+    # target path and a function deriving the key from the value.
+    _MUST_REF_PATH = r"\s*=\s*(/[\w.:/-]+)"
+    _MUST_REFS = (
+        (re.compile(r"substring-before\(current\(\),\s*'([^']+)'\)" + _MUST_REF_PATH),
+         lambda m: (m.group(2), lambda v, sep=m.group(1): _xpath_substring_before(v, sep))),
+        (re.compile(r"concat\('([^']*)',\s*substring-after\(substring-before\(current\(\),\s*'([^']+)'\),"
+                    r"\s*'([^']+)'\)\)" + _MUST_REF_PATH),
+         lambda m: (m.group(4), lambda v, long=m.group(1), sep=m.group(2), short=m.group(3):
+                    _xpath_expand(v, sep, short, long))),
+    )
+
+    def _cache_must_dependencies(self):
+        """
+        Index the references models state with a must rather than a leafref, such as a
+        VLAN_SUB_INTERFACE name naming its parent port, by the list key they compare the leaf with.
+        A comparison with a leaf that keys no list is a value check, not a reference, so it is not indexed.
+
+        Only these shapes are read, in a must on a leaf or leaf-list, with an absolute path on the right:
+          substring-before(current(), 'sep') = /abs/path
+          concat('long', substring-after(substring-before(current(), 'sep'), 'short')) = /abs/path
+        A must on a list, a relative path, the path on the left, or a whole-value comparison
+        (current() = /abs/path) states no reference here, and nothing warns about it. Prefixes in the
+        path resolve against the module of the leaf carrying the must, so a must in another module's
+        grouping that uses that module's imports is not resolved.
+        """
+        if self.mustBacklinkMap is not None:
+            return
+        must_backlinks = dict()
+        for module in self.ctx:
+            if not module.implemented():
+                continue
+            for top in module:
+                for snode in top.iter_tree():
+                    if not isinstance(snode, (ly.SLeaf, ly.SLeafList)):
+                        continue
+                    for condition in snode.must_conditions():
+                        self._index_must_condition(must_backlinks, snode, " ".join(condition.split()))
+        self.mustBacklinkMap = must_backlinks
+
+    def _index_must_condition(self, must_backlinks, snode, condition):
+        source = snode.schema_path(ly.SNode.PATH_DATA)
+        for regex, parse in self._MUST_REFS:
+            for match in regex.finditer(condition):
+                path, derive = parse(match)
+                target = self._must_target_key(snode.module(), path)
+                if target is None:
+                    continue
+                must_backlinks.setdefault(target, list()).append((source, derive))
+
+    def _must_target_key(self, module, path):
+        """The schema path of the list key a must's prefixed path names, or None."""
+        segments = []
+        for segment in path.strip("/").split("/"):
+            prefix, sep, name = segment.rpartition(":")
+            if sep:
+                target_module = module if prefix == module.prefix() else module.get_module_from_prefix(prefix)
+                if target_module is None:
+                    return None
+                segment = target_module.name() + ":" + name
+            segments.append(segment)
+        try:
+            target = next(self.ctx.find_path("/" + "/".join(segments)))
+        except Exception:
+            return None
+        if not isinstance(target, ly.SLeaf) or not target.is_key():
+            return None
+        return target.schema_path()
+
+    def _find_must_dependencies(self, leaf_schema_path, value, ref_list, ref_set):
+        """Add the leaves whose must names this list key's value to ref_list."""
+        self._cache_must_dependencies()
+        if self.root is None or value is None:
+            return
+        for source, derive in self.mustBacklinkMap.get(leaf_schema_path, []):
+            try:
+                dnodes = list(self.root.find_all(source))
+            except Exception:
+                continue
+            for dnode in dnodes:
+                try:
+                    if derive(str(dnode.value())) != str(value):
+                        continue
+                except Exception:
+                    continue
+                path = dnode.path()
+                if path not in ref_set:
+                    ref_set.add(path)
+                    ref_list.append(path)
+
     """
     find_schema_dependencies():  find the schema dependencies from schema xpath
     input:    schema_xpath     of the schema node
@@ -758,6 +870,7 @@ class SonicYang(SonicYangExtMixin, SonicYangPathMixin):
                            If a path contains multiple data nodes, then all references
                            to all child nodes will be returned.  If set to None (or "" or "/"),
                            will return all references, globally.
+              References a must states are included, see _cache_must_dependencies().
     """
     def find_data_dependencies(self, data_xpath):
         ref_list = []
@@ -812,6 +925,7 @@ class SonicYang(SonicYangExtMixin, SonicYangPathMixin):
             backlinks = self.find_schema_dependencies(leaf_schema_path, match_ancestors=False)
             if backlinks:
                 self._resolve_backlink_data(backlinks, dnode.value(), ref_list, ref_set)
+            self._find_must_dependencies(leaf_schema_path, dnode.value(), ref_list, ref_set)
             return
 
         # Not a leaf - recurse into children

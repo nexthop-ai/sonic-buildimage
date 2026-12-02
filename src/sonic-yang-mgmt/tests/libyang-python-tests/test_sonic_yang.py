@@ -791,6 +791,50 @@ class Test_SonicYang(object):
 
     BGP_NEIGHBOR_XPATH = "/sonic-bgp-neighbor:sonic-bgp-neighbor/BGP_NEIGHBOR/BGP_NEIGHBOR_LIST"
 
+    SUB_INTERFACE_XPATH = "/sonic-vlan-sub-interface:sonic-vlan-sub-interface/VLAN_SUB_INTERFACE/VLAN_SUB_INTERFACE_LIST"
+
+    def _load_sample_with(self, syc, test_file, extra):
+        config = json.loads(self.readIjsonInput(test_file, 'SAMPLE_CONFIG_DB_JSON'))
+        for table, rows in extra.items():
+            config.setdefault(table, {}).update(rows)
+        syc.loadData(config)
+        syc.validate_data_tree()
+
+    def test_find_data_dependencies_follows_sub_interface_musts(self, sonic_yang_data):
+        # A sub-interface names its parent port or port channel in its key, in full or short form,
+        # and the model checks it with a must rather than a leafref.
+        syc = sonic_yang_data['syc']
+        self._load_sample_with(syc, sonic_yang_data['test_file'], {})
+
+        def sub_interfaces(xpath):
+            return sorted(d for d in syc.find_data_dependencies(xpath) if d.startswith(self.SUB_INTERFACE_XPATH))
+
+        assert sub_interfaces("/sonic-port:sonic-port/PORT/PORT_LIST[name='Ethernet12']") == \
+            [self.SUB_INTERFACE_XPATH + "[name='Ethernet12.10']/name"]
+        assert sub_interfaces("/sonic-port:sonic-port/PORT/PORT_LIST[name='Ethernet120']") == \
+            [self.SUB_INTERFACE_XPATH + "[name='Eth120.10']/name"]
+        assert sub_interfaces("/sonic-portchannel:sonic-portchannel/PORTCHANNEL/PORTCHANNEL_LIST[name='PortChannel0003']") == \
+            [self.SUB_INTERFACE_XPATH + "[name='Po0003.10']/name"]
+
+    def test_find_data_dependencies_follows_a_must_on_a_list_column(self, sonic_yang_data):
+        # A priority-group telemetry object "<port>|<pg>" names a BUFFER_PG port by a must. Only the
+        # port is compared, so the object is returned for every BUFFER_PG row of the port, including
+        # one whose pg_num range does not contain the object's PG.
+        syc = sonic_yang_data['syc']
+        extra = {
+            "BUFFER_PG": {"Ethernet9|0": {"profile": "pg_lossless_100000_300m_profile"}},
+            "HIGH_FREQUENCY_TELEMETRY_GROUP": {
+                "hft_profile|INGRESS_PRIORITY_GROUP": {"object_names": ["Ethernet9|3"], "object_counters": ["PACKETS"]}}}
+        self._load_sample_with(syc, sonic_yang_data['test_file'], extra)
+
+        obj = "/sonic-high-frequency-telemetry:sonic-high-frequency-telemetry/HIGH_FREQUENCY_TELEMETRY_GROUP/" \
+            "HIGH_FREQUENCY_TELEMETRY_GROUP_LIST[profile_name='hft_profile'][group_name='INGRESS_PRIORITY_GROUP']/" \
+            "object_names[.='Ethernet9|3']"
+        for pg_num in ("3-4", "0"):
+            deps = syc.find_data_dependencies(
+                "/sonic-buffer-pg:sonic-buffer-pg/BUFFER_PG/BUFFER_PG_LIST[port='Ethernet9'][pg_num='{}']".format(pg_num))
+            assert obj in deps
+
     def _leaf_type(self, syc, leaf):
         snodes = list(syc.ctx.find_path("{}/{}".format(self.BGP_NEIGHBOR_XPATH, leaf)))
         assert len(snodes) == 1
