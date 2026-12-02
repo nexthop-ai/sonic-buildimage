@@ -453,14 +453,28 @@ start() {
         fi
         clean_up_chassis_db_tables
         rm -rf /tmp/cache
-        MEDIA_SETTINGS_PLATFORM_PATH="/usr/share/sonic/device/$PLATFORM/media_settings.json"
-        MEDIA_SETTINGS_HWSKU_PATH="/usr/share/sonic/device/$PLATFORM/$HWSKU/media_settings.json"
-        if [ -f $MEDIA_SETTINGS_PLATFORM_PATH ] || [ -f $MEDIA_SETTINGS_HWSKU_PATH ]; then
+        # A cold (non-warm) restart flushed APPL_DB and STATE_DB PORT_TABLE above, dropping the
+        # fire-once SI-settings notification (APPL_DB si_settings_notification) that xcvrd publishes
+        # once per port. xcvrd keeps running and does not re-publish on its own, so orchagent's admin
+        # gate would wait forever. Restart xcvrd so a fresh process re-fires the notification once.
+        # Do this whenever xcvrd is expected to run, mirroring orchagent's isXcvrdExpectedToRun():
+        # skip only when skip_xcvrd is true in pmon_daemon_control.json (hwsku over platform), and
+        # only when pmon is running.
+        xcvrd_expected="true"
+        for pmon_ctrl in "/usr/share/sonic/device/$PLATFORM/$HWSKU/pmon_daemon_control.json" \
+                         "/usr/share/sonic/device/$PLATFORM/pmon_daemon_control.json"; do
+            if [ -f "$pmon_ctrl" ]; then
+                # exit 0 (skip) when skip_xcvrd is true; parse failure -> assume xcvrd runs
+                if python3 -c "import json,sys; sys.exit(0 if json.load(open('$pmon_ctrl')).get('skip_xcvrd', False) else 1)" 2>/dev/null; then
+                    xcvrd_expected="false"
+                fi
+                break
+            fi
+        done
+        if [ "$xcvrd_expected" = "true" ]; then
             if [ "$( docker inspect -f '{{.State.Running}}' pmon )" != "true" ]; then
                 debug "pmon not running so skip restarting xcvrd"
             else
-                # Need to restart XCVRD on media_settings.json skus due to
-                # https://github.com/sonic-net/sonic-buildimage/issues/21902
                 debug "Restarting xcvrd service..."
                 /usr/bin/docker exec pmon supervisorctl restart xcvrd
             fi
