@@ -453,13 +453,9 @@ start() {
         fi
         clean_up_chassis_db_tables
         rm -rf /tmp/cache
-        # A cold (non-warm) restart flushed APPL_DB and STATE_DB PORT_TABLE above, dropping the
-        # fire-once SI-settings notification (APPL_DB si_settings_notification) that xcvrd publishes
-        # once per port. xcvrd keeps running and does not re-publish on its own, so orchagent's admin
-        # gate would wait forever. Restart xcvrd so a fresh process re-fires the notification once.
-        # Do this whenever xcvrd is expected to run, mirroring orchagent's isXcvrdExpectedToRun():
-        # skip only when skip_xcvrd is true in pmon_daemon_control.json (hwsku over platform), and
-        # only when pmon is running.
+        # The cold (non-warm) restart flushed APPL_DB PORT_TABLE, dropping the si_settings_notification
+        # xcvrd publishes once per port. xcvrd will not re-publish on its own, so restart it (when
+        # expected to run) to re-notify orchagent's admin gate; otherwise the gate waits forever.
         xcvrd_expected="true"
         for pmon_ctrl in "/usr/share/sonic/device/$PLATFORM/$HWSKU/pmon_daemon_control.json" \
                          "/usr/share/sonic/device/$PLATFORM/pmon_daemon_control.json"; do
