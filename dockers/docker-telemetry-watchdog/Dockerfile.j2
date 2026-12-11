@@ -19,7 +19,8 @@ WORKDIR /watchdog
 COPY watchdog/ ./
 
 # Build from within /watchdog
-RUN cargo build --release
+# Test-only (throwaway branch): the lock file is empty, and combine >= 4.6.10 needs rustc >= 1.81.
+RUN cargo update -p combine --precise 4.6.7 && cargo build --release
 
 FROM $BASE AS base
 
