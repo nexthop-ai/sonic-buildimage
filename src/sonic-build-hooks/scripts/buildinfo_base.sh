@@ -449,7 +449,7 @@ run_pip_command()
         # build environment, which fetches them for the build only. The frozen versions stay
         # constraints on everything the install puts in place.
         if [ "$hook_no_isolation" == "y" ] &&
-           grep -qE 'metadata-generation-failed|failed-wheel-build|Failed building wheel|Failed to build' $pip_log; then
+           grep -qE 'metadata-generation-failed|failed-wheel-build|Failed building wheel|Failed to build|BackendUnavailable' $pip_log; then
             echo "pip build hook: a package failed to build without build isolation, building it isolated; the frozen versions stay constraints" 1>&2
             local isolated=()
             for param in "${parameters[@]}"; do
