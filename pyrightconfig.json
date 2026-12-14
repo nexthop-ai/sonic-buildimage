@@ -1,0 +1,63 @@
+{
+  "pythonVersion": "3.13",
+  "include": [
+    "platform/broadcom/sonic-platform-modules-nexthop",
+    "platform/nexthop-common",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/debug-dump/nh_led",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/adm1266_version",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/agera_version",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/asic_pcie_fw_version",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/fpga",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/get-onie-version",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/idprom",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/mfr_revision_major_minor",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/mgmt_phy_fw_version",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/nh_blackbox",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/nh_gen",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/nh_module",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/nh_powercycle",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/nh_reboot_cause",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/nh_voltage_margin",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/rtc_sync",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/spi",
+    "platform/broadcom/sonic-platform-modules-nexthop/common/utils/xdpe_user_data_version"
+  ],
+  "ignore": [
+    "platform/broadcom/sonic-platform-modules-nexthop/common/sonic_platform/__init__.py"
+  ],
+  "stubPath": "platform/broadcom/sonic-platform-modules-nexthop/typings",
+  "reportMissingModuleSource": "none",
+  "executionEnvironments": [
+    {
+      "root": "platform/nexthop-common/sonic-platform-nexthop-utils",
+      "extraPaths": [
+        "platform/nexthop-common/sonic-platform-nexthop-utils",
+        "platform/nexthop-common/sonic-platform-nexthop-utils/test",
+        "platform/nexthop-common/sonic-platform-nexthop-utils/test/fixtures",
+        "platform/pddf/platform-api-pddf-base",
+        "src/sonic-config-engine",
+        "src/sonic-platform-common",
+        "src/sonic-py-common"
+      ]
+    },
+    {
+      "root": ".",
+      "extraPaths": [
+        "platform/broadcom/sonic-platform-modules-nexthop/common",
+        "platform/broadcom/sonic-platform-modules-nexthop/test",
+        "platform/broadcom/sonic-platform-modules-nexthop/test/fixtures",
+        "platform/broadcom/sonic-platform-modules-nexthop/test/lib",
+        "platform/broadcom/sonic-platform-modules-nexthop/test/unit",
+        "platform/broadcom/sonic-platform-modules-nexthop/test/unit/nexthop",
+        "device/nexthop/x86_64-nexthop_5010-r0",
+        "platform/nexthop-common/sonic-platform-nexthop-utils",
+        "platform/nexthop-common/sonic-platform-nexthop-utils/test",
+        "platform/nexthop-common/sonic-platform-nexthop-utils/test/fixtures",
+        "platform/pddf/platform-api-pddf-base",
+        "src/sonic-config-engine",
+        "src/sonic-platform-common",
+        "src/sonic-py-common"
+      ]
+    }
+  ]
+}

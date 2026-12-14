@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# Copyright 2026 Nexthop Systems Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+"""Print the management PHY firmware version (single line).
+
+The management NIC is whatever pcie.yaml declares on `mgmt_nic_bus`, so this works for
+any CPU card whose NIC driver reports `firmware-version` through `ethtool -i`. The
+value only changes once the PHY resets after a flash, so it reads stale in the same
+boot as an update. Prints UNKNOWN on any failure so fwutil still renders the row.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import os
+import subprocess
+import syslog
+
+from nexthop.pcie_lib import PcieDeviceType, get_pcie_device_bdfs
+
+# Absolute: /usr/sbin is not on a non-root PATH.
+ETHTOOL = "/usr/sbin/ethtool"
+TIMEOUT_SECONDS = 5
+UNKNOWN = "UNKNOWN"
+
+
+def log_error(msg: str) -> None:
+    syslog.syslog(syslog.LOG_ERR, f"Failed to read MGMT_PHY firmware version: {msg}")
+
+
+def mgmt_nic_bdf() -> str | None:
+    """BDF of the management NIC from pcie.yaml, e.g. "02:00.0"; None unless exactly one."""
+    bdfs = get_pcie_device_bdfs(PcieDeviceType.MGMT_NIC)
+    if len(bdfs) != 1:
+        log_error(f"expected one {PcieDeviceType.MGMT_NIC.value} in pcie.yaml, found {bdfs}")
+        return None
+    return bdfs[0]
+
+
+def netdev_for(bdf: str, sysfs: str = "/sys/bus/pci/devices") -> str | None:
+    """Netdev bound to the PCI function at `bdf`; None unless exactly one (driver not bound, or a multi-port NIC)."""
+    ifaces = glob.glob(os.path.join(sysfs, f"0000:{bdf}", "net", "*"))
+    if len(ifaces) != 1:
+        log_error(f"expected one netdev on {bdf}, found {[os.path.basename(p) for p in ifaces]}")
+        return None
+    return os.path.basename(ifaces[0])
+
+
+def parse_ethtool_firmware_version(output: str) -> str | None:
+    """The `firmware-version:` value from `ethtool -i` output, or None if absent or empty."""
+    for line in output.splitlines():
+        if line.startswith("firmware-version:"):
+            value = line.split(":", 1)[1].strip()
+            return value or None
+    return None
+
+
+def read_firmware_version(iface: str) -> str | None:
+    """Firmware version the driver reports for `iface`, or None if ethtool fails or times out."""
+    try:
+        proc = subprocess.run(
+            [ETHTOOL, "-i", iface],
+            check=False,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=TIMEOUT_SECONDS,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        log_error(f"ethtool -i {iface}: {exc}")
+        return None
+    if proc.returncode != 0:
+        log_error(f"ethtool -i {iface} rc={proc.returncode}: {proc.stdout.strip()}")
+        return None
+    return parse_ethtool_firmware_version(proc.stdout)
+
+
+def firmware_version(sysfs: str) -> str | None:
+    bdf = mgmt_nic_bdf()
+    if bdf is None:
+        return None
+    iface = netdev_for(bdf, sysfs)
+    if iface is None:
+        return None
+    return read_firmware_version(iface)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Print the management PHY firmware version.")
+    parser.add_argument("--sysfs", default="/sys/bus/pci/devices", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+
+    # fwutil runs this as a component get_cmd; any escape here blanks `show platform firmware status`.
+    try:
+        version = firmware_version(args.sysfs)
+    except Exception as exc:  # noqa: BLE001
+        log_error(f"unexpected {type(exc).__name__}: {exc}")
+        version = None
+    print(version or UNKNOWN)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

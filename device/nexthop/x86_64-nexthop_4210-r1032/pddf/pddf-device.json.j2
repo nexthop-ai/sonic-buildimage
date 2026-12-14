@@ -4,9 +4,15 @@
     "num_temps": 18,
     "num_asic_temps": 128,
     "num_nexthop_fpga_asic_temp_sensors": 2,
+<<<<<<< HEAD
     "num_voltage_sensors": 70,
     "num_current_sensors": 23,
     "num_components": 28,
+=======
+    "num_voltage_sensors": 84,
+    "num_current_sensors": 30,
+    "num_components": 30,
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
     "num_fantrays": 8,
     "num_fans_pertray": 2,
     "std_kos": [
@@ -1994,6 +2000,36 @@
       {
         "attr_name": "update",
         "cmd": "/var/platform/fwpackage/fwpackage/update_firmware.py {{model_name}} ASIC_PCIE {}"
+      }
+    ]
+  },
+  "COMPONENT30": {
+    "comp_attr": {
+      "name": "MGMT_PHY",
+      "type": "mgmt_phy",
+      "description": "Management PHY firmware",
+      "boot_type": "cold"
+    },
+    "attr_list": [
+      {
+        "attr_name": "version",
+        "get_cmd": "mgmt_phy_fw_version"
+      },
+      {
+        "attr_name": "model",
+        "get_cmd": "echo 'N/A'"
+      },
+      {
+        "attr_name": "serial",
+        "get_cmd": "echo 'N/A'"
+      },
+      {
+        "attr_name": "revision",
+        "get_cmd": "echo 'N/A'"
+      },
+      {
+        "attr_name": "update",
+        "cmd": "/var/platform/fwpackage/fwpackage/update_firmware.py {{model_name}} MGMT_PHY {}"
       }
     ]
   },

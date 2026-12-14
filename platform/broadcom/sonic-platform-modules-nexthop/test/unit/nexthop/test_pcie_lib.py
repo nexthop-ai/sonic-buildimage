@@ -4,8 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import textwrap
+<<<<<<< HEAD
 import tempfile
 from unittest.mock import MagicMock, patch
+=======
+from unittest.mock import patch
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
 
 import pytest
 
@@ -144,6 +148,15 @@ class TestDeviceTypeForVarName:
             is pcie_lib_module.PcieDeviceType.ASIC
         )
 
+<<<<<<< HEAD
+=======
+    def test_matches_mgmt_nic_bus(self, pcie_lib_module):
+        assert (
+            pcie_lib_module.device_type_for_var_name("mgmt_nic_bus")
+            is pcie_lib_module.PcieDeviceType.MGMT_NIC
+        )
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
     @pytest.mark.parametrize(
         "name",
         [
@@ -152,6 +165,11 @@ class TestDeviceTypeForVarName:
             "switchcard_fpga_0_bus",
             "cpu_card_fpga_bus",
             "nvme_bus",
+<<<<<<< HEAD
+=======
+            "mgmt_nic_bdf",
+            "mgmt_nic_0_bus",
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
             "amd_soc_group_0_bus",
             "asic",
             "",
@@ -186,6 +204,18 @@ class TestGetDeviceBuses:
         )
         assert sorted(buses) == ["c1", "e5"]
 
+<<<<<<< HEAD
+=======
+    def test_bare_asic_bus_var_is_matched(self, pcie_lib_module):
+        assert self._buses(
+            pcie_lib_module,
+            """
+            - name: "asic_bus"
+              lookup_command: "echo '01'"
+            """,
+        ) == ["01"]
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
     def test_missing_file_warns_and_returns_empty(self, pcie_lib_module):
         with patch.object(pcie_lib_module, "_warn") as warn:
             assert (
@@ -212,6 +242,21 @@ class TestGetDeviceBuses:
             ) == ["c2"]
         assert warn.call_count == 1
 
+<<<<<<< HEAD
+=======
+    def test_empty_lookup_output_is_skipped(self, pcie_lib_module):
+        assert (
+            self._buses(
+                pcie_lib_module,
+                """
+                - name: "asic_0_bus"
+                  lookup_command: "echo ''"
+                """,
+            )
+            == []
+        )
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
     def test_unparseable_bus_is_skipped(self, pcie_lib_module):
         with patch.object(pcie_lib_module, "_warn") as warn:
             assert self._buses(
@@ -240,6 +285,24 @@ class TestGetDeviceBuses:
             ) == ["c4"]
         assert warn.call_count == 1
 
+<<<<<<< HEAD
+=======
+    def test_no_asic_vars_returns_empty(self, pcie_lib_module):
+        with patch.object(pcie_lib_module, "_warn") as warn:
+            assert (
+                self._buses(
+                    pcie_lib_module,
+                    """
+                    - name: "nvme_bus"
+                      lookup_command: "echo '07'"
+                    """,
+                )
+                == []
+            )
+        warn.assert_not_called()
+
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
 class TestGetPcieDeviceBdfs:
     ASIC_VARIABLES = textwrap.dedent(
         """
@@ -392,6 +455,19 @@ class TestGetPcieDeviceBdfs:
         with patch.object(pcie_lib_module, "_warn"):
             assert pcie_lib_module.get_pcie_device_bdfs() == ["c1:00.0"]
 
+<<<<<<< HEAD
+=======
+    def test_an_unlocatable_platform_returns_empty(self, pcie_lib_module):
+        with patch.object(
+            pcie_lib_module.device_info,
+            "get_path_to_platform_dir",
+            side_effect=OSError("no platform directory"),
+        ), patch.object(pcie_lib_module, "_warn") as warn:
+            assert pcie_lib_module.get_pcie_device_bdfs() == []
+        assert warn.called
+
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
 class TestGeneratesPcieYamlWhenUngenerated:
     @pytest.fixture
     def platform_dir(self, pcie_lib_module, tmp_path):
@@ -413,6 +489,13 @@ class TestGeneratesPcieYamlWhenUngenerated:
         assert pcie_lib_module.get_pcie_device_bdfs() == ["e5:00.0", "c1:00.0"]
         assert "bus" in (platform_dir / "pcie.yaml").read_text()
 
+<<<<<<< HEAD
+=======
+    def test_generates_when_the_file_is_absent(self, pcie_lib_module, platform_dir):
+        with patch.object(pcie_lib_module, "_warn"):
+            assert pcie_lib_module.get_pcie_device_bdfs() == ["e5:00.0", "c1:00.0"]
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
     def test_leaves_a_generated_file_alone(self, pcie_lib_module, platform_dir):
         # A warm boot wants last boot's enumeration, not a fresh read.
         generated = TestGetPcieDeviceBdfs.PCIE_YAML
@@ -420,6 +503,14 @@ class TestGeneratesPcieYamlWhenUngenerated:
         assert pcie_lib_module.get_pcie_device_bdfs() == ["e5:00.0", "c1:00.0"]
         assert (platform_dir / "pcie.yaml").read_text() == generated
 
+<<<<<<< HEAD
+=======
+    def test_leaves_no_temp_file_behind(self, pcie_lib_module, platform_dir):
+        (platform_dir / "pcie.yaml").write_text(TestGetPcieDeviceBdfs.PLACEHOLDER)
+        pcie_lib_module.get_pcie_device_bdfs()
+        assert not [p for p in platform_dir.iterdir() if p.name.startswith(".")]
+
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))
     def test_an_unrenderable_template_warns_and_returns_empty(
         self, pcie_lib_module, platform_dir
     ):
@@ -428,6 +519,7 @@ class TestGeneratesPcieYamlWhenUngenerated:
         with patch.object(pcie_lib_module, "_warn") as warn:
             assert pcie_lib_module.get_pcie_device_bdfs() == []
         assert warn.called
+<<<<<<< HEAD
 
 
 def _completed(returncode=0, stdout="", stderr=""):
@@ -535,3 +627,5 @@ class TestFindPciCapability:
     def test_no_capabilities_list_returns_none(self, pcie_lib_module):
         with patch.object(pcie_lib_module, "setpci_read", autospec=True, side_effect=_config_reader({"0x34.b": "00"})):
             assert pcie_lib_module.find_pci_capability("01:00.0", pcie_lib_module.PCI_CAP_ID_MSI) is None
+=======
+>>>>>>> 4f9e4aa0e (NOS-18845: [nexthop_4210] Expose the MGMT_PHY (AQC115C) component to fwutil (#14469))

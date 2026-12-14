@@ -5207,6 +5207,9 @@
             },
             {
                 "name": "DCDC20"
+            },
+            {
+                "name": "MGMT_PHY"
             }
         ],
         "fans": [
