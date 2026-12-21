@@ -182,6 +182,7 @@ yang_files = [
     'sonic-port.yang',
     'sonic-portchannel.yang',
     'sonic-queue.yang',
+    'sonic-redfish.yang',
     'sonic-restapi.yang',
     'sonic-route-common.yang',
     'sonic-route-map.yang',
