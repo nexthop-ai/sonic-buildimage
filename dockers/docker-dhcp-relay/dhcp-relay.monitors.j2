@@ -26,7 +26,58 @@ programs=
         {%- endfor %}
     {%- endif %}
 {% endfor %}
+<<<<<<< HEAD
 {% set vlan_list = vlan_v4_list + vlan_v6_list %}
+=======
+{# Go through physical/routed interfaces, if not ipv4 address or dhcpv4 server configured, then do not generate dhcpmon for them #}
+{% for (intf_name, prefix) in INTERFACE | pfx_filter %}
+    {%- if prefix | ipv4 and intf_name in INTERFACE and 'dhcp_servers' in INTERFACE[intf_name] and INTERFACE[intf_name]['dhcp_servers']|length > 0 %}
+        {%- for dhcp_server in INTERFACE[intf_name]['dhcp_servers'] %}
+            {%- if dhcp_server | ipv4 %}
+                {%- set _ = interface_list.append(intf_name) %}
+            {%- endif %}
+        {%- endfor %}
+    {%- endif %}
+{% endfor %}
+{# A routed interface whose IPv4 servers are only in DHCPV4_RELAY needs a dhcpmon too #}
+{% if DHCPV4_RELAY %}
+{% for (intf_name, prefix) in INTERFACE | pfx_filter %}
+    {%- if prefix | ipv4 and intf_name in DHCPV4_RELAY %}
+        {%- for dhcp_server in DHCPV4_RELAY[intf_name].get('dhcpv4_servers', []) %}
+            {%- if dhcp_server | ipv4 %}
+                {%- set _ = interface_list.append(intf_name | validate_interface_name) %}
+            {%- endif %}
+        {%- endfor %}
+    {%- endif %}
+{% endfor %}
+{% endif %}
+{# Keep sibling VLANs as upstreams for cross-VLAN DHCP servers. Match configured monitoring families and keep each interface once. #}
+{# Routed interfaces that have their own dhcpmon are downstreams, not upstreams. #}
+{# dhcpmon refuses to start without an -iu upstream (-u Loopback0 does not count as one), so a VLAN with none gets no dhcpmon. #}
+{% set vlan_upstreams = {} %}
+{% for vlan_name in vlan_v4_list + vlan_v6_list %}
+    {%- set upstream_interfaces = [] %}
+    {%- for (name, prefix) in VLAN_INTERFACE | pfx_filter %}
+        {%- if ((vlan_name in vlan_v4_list and prefix | ipv4) or (vlan_name in vlan_v6_list and prefix | ipv6)) and name != vlan_name and name not in upstream_interfaces %}
+            {%- set _ = upstream_interfaces.append(name) %}
+        {%- endif %}
+    {%- endfor %}
+    {%- for (name, prefix) in INTERFACE | pfx_filter %}
+        {%- if ((vlan_name in vlan_v4_list and prefix | ipv4) or (vlan_name in vlan_v6_list and prefix | ipv6)) and name not in interface_list and name not in upstream_interfaces %}
+            {%- set _ = upstream_interfaces.append(name) %}
+        {%- endif %}
+    {%- endfor %}
+    {%- for (name, prefix) in PORTCHANNEL_INTERFACE | pfx_filter %}
+        {%- if ((vlan_name in vlan_v4_list and prefix | ipv4) or (vlan_name in vlan_v6_list and prefix | ipv6)) and name not in upstream_interfaces %}
+            {%- set _ = upstream_interfaces.append(name) %}
+        {%- endif %}
+    {%- endfor %}
+    {%- if upstream_interfaces %}
+        {%- set _ = vlan_upstreams.update({vlan_name: upstream_interfaces}) %}
+    {%- endif %}
+{% endfor %}
+{% set vlan_list = (vlan_v4_list + vlan_v6_list) | select('in', vlan_upstreams) | list %}
+>>>>>>> 8aa98ec7e (NOS-26754: [dhcp-relay] Skip a VLAN dhcpmon that has no upstream interface (#15863))
 {% for vlan_name in vlan_list | unique %}
     {%- if add_preceding_comma.flag %},{% endif %}
         {%- set _dummy = add_preceding_comma.update({'flag': True}) %}
@@ -40,6 +91,7 @@ dhcpmon-{{ vlan_name | validate_interface_name }}
 command=/usr/sbin/dhcpmon -id {{ vlan_name | validate_interface_name | shellquote }}
 {#- Dual ToR Option #}
 {% if 'subtype' in DEVICE_METADATA['localhost'] and DEVICE_METADATA['localhost']['subtype'] == 'DualToR' %} -u Loopback0{% endif -%}
+<<<<<<< HEAD
 {#- Keep sibling VLANs as upstreams for cross-VLAN DHCP servers. Match configured monitoring families and emit each interface once. #}
 {% set upstream_interfaces = [] %}
 {% for (name, prefix) in VLAN_INTERFACE|pfx_filter %}
@@ -51,6 +103,9 @@ command=/usr/sbin/dhcpmon -id {{ vlan_name | validate_interface_name | shellquot
 {% for (name, prefix) in PORTCHANNEL_INTERFACE|pfx_filter %}
 {% if ((vlan_name in vlan_v4_list and prefix | ipv4) or (vlan_name in vlan_v6_list and prefix | ipv6)) and name not in upstream_interfaces %} -iu {{ name | validate_interface_name | shellquote }}{% set _ = upstream_interfaces.append(name) %}{% endif -%}
 {% endfor %}
+=======
+{% for name in vlan_upstreams[vlan_name] %} -iu {{ name | validate_interface_name | shellquote }}{% endfor -%}
+>>>>>>> 8aa98ec7e (NOS-26754: [dhcp-relay] Skip a VLAN dhcpmon that has no upstream interface (#15863))
 {% if MGMT_INTERFACE %}
 {% for (name, prefix) in MGMT_INTERFACE|pfx_filter %}
 {% if prefix | ipv4 %} -im {{ name | validate_interface_name | shellquote }}{% endif -%}

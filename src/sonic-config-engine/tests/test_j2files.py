@@ -797,6 +797,85 @@ assert config == original, 'Rendering mutated the ConfigDB input'
                     rendered = self.run_script(['-j', config.name, '-t', template_path])
                 self.assertNotIn("dhcpmon-Vlan1000", rendered, repr(data))
 
+    def test_dhcpmon_requires_upstream_in_monitored_family(self):
+        template_path = os.path.join(self.test_dir, '..', '..', '..', 'dockers',
+                                     'docker-dhcp-relay', 'dhcp-relay.monitors.j2')
+        uplinks = {
+            "PORTCHANNEL_INTERFACE": {"PortChannel101": {}, "PortChannel101|10.0.0.56/31": {}},
+            "INTERFACE": {"Ethernet8": {}, "Ethernet8|10.0.0.58/31": {}},
+        }
+        for sonic_backend, subtype in ((False, "ToRRouter"), (True, "ToRRouter"), (True, "DualToR")):
+            data = {
+                "DEVICE_METADATA": {"localhost": {
+                    "has_sonic_dhcpv4_relay": str(sonic_backend),
+                    "subtype": subtype,
+                }},
+                "VLAN": {"Vlan1000": {}},
+                "VLAN_INTERFACE": {
+                    "Vlan1000": {},
+                    "Vlan1000|192.168.0.1/21": {},
+                    "Vlan1000|fc02:1000::1/64": {},
+                },
+                "DHCP_RELAY": {"Vlan1000": {"dhcpv6_servers": ["fc02:2000::1"]}},
+                "MGMT_INTERFACE": {"eth0|192.0.2.2/24": {}},
+            }
+            data.update(uplinks)
+            with tempfile.NamedTemporaryFile(mode="w") as config:
+                json.dump(data, config)
+                config.flush()
+                rendered = self.run_script(['-j', config.name, '-t', template_path])
+            self.assertNotIn("dhcpmon-Vlan1000", rendered, repr(data))
+
+            v4_table, v4_field = ("DHCPV4_RELAY", "dhcpv4_servers") if sonic_backend else (
+                "VLAN", "dhcp_servers")
+            data.setdefault(v4_table, {})["Vlan1000"] = {v4_field: ["192.0.0.1"]}
+            with tempfile.NamedTemporaryFile(mode="w") as config:
+                json.dump(data, config)
+                config.flush()
+                rendered = self.run_script(['-j', config.name, '-t', template_path])
+            programs = [line for line in rendered.splitlines() if line.startswith("programs=")]
+            self.assertEqual(programs, ["programs=dhcpmon-Vlan1000"], repr(data))
+            commands = [line for line in rendered.splitlines() if line.startswith("command=")]
+            dual_tor_option = " -u Loopback0" if subtype == "DualToR" else ""
+            self.assertEqual(commands, [
+                "command=/usr/sbin/dhcpmon -id Vlan1000{} -iu Ethernet8 -iu PortChannel101 -im eth0".format(
+                    dual_tor_option)
+            ], repr(data))
+
+    def test_dhcpmon_requires_ipv4_upstream_for_ipv4_servers(self):
+        template_path = os.path.join(self.test_dir, '..', '..', '..', 'dockers',
+                                     'docker-dhcp-relay', 'dhcp-relay.monitors.j2')
+        for sonic_backend in (False, True):
+            v4_table, v4_field = ("DHCPV4_RELAY", "dhcpv4_servers") if sonic_backend else (
+                "VLAN", "dhcp_servers")
+            data = {
+                "DEVICE_METADATA": {"localhost": {"has_sonic_dhcpv4_relay": str(sonic_backend)}},
+                "VLAN_INTERFACE": {
+                    "Vlan1000": {},
+                    "Vlan1000|192.168.0.1/21": {},
+                    "Vlan1000|fc02:1000::1/64": {},
+                },
+                "PORTCHANNEL_INTERFACE": {"PortChannel101": {}, "PortChannel101|fc00::71/126": {}},
+                "INTERFACE": {"Ethernet8": {}, "Ethernet8|fc00::75/126": {}},
+                "MGMT_INTERFACE": {"eth0|192.0.2.2/24": {}},
+                v4_table: {"Vlan1000": {v4_field: ["192.0.0.1"]}},
+            }
+            with tempfile.NamedTemporaryFile(mode="w") as config:
+                json.dump(data, config)
+                config.flush()
+                rendered = self.run_script(['-j', config.name, '-t', template_path])
+            self.assertNotIn("dhcpmon-Vlan1000", rendered, repr(data))
+
+            data["PORTCHANNEL_INTERFACE"]["PortChannel101|10.0.0.56/31"] = {}
+            with tempfile.NamedTemporaryFile(mode="w") as config:
+                json.dump(data, config)
+                config.flush()
+                rendered = self.run_script(['-j', config.name, '-t', template_path])
+            commands = [line for line in rendered.splitlines() if line.startswith("command=")]
+            self.assertEqual(commands, [
+                "command=/usr/sbin/dhcpmon -id Vlan1000 -iu PortChannel101 -im eth0"
+            ], repr(data))
+
     def test_dhcp_relay(self):
         # Test generation of wait_for_intf.sh
         dhc_sample_data = os.path.join(self.test_dir, "dhcp-relay-sample.json")
